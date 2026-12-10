@@ -1,0 +1,29 @@
+---
+- name: Deploy Golden State Configuration
+  hosts: all
+  gather_facts: false
+  vars_files:
+    - desired_state.yaml
+
+  tasks:
+    - name: Configure switch hostname
+      cisco.ios.ios_config:
+        lines:
+          - "hostname {{ inventory_hostname }}-{{ npm_xyz }}"
+      notify: Save Switch Config
+
+    - name: Configure switch syslog
+      cisco.ios.ios_config:
+        lines:
+          - "logging host {{ syslog_server }}"
+      notify: Save Switch Config
+
+    - name: Configure critical VLAN and name
+      cisco.ios.ios_command:
+        commands:
+          - show running-config | include hostname
+
+  handlers:
+    - name: Save Switch Config
+      cisco.ios.ios_config:
+        save_when: modified
